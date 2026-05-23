@@ -1,0 +1,409 @@
+{
+  "info": {
+    "name": "Assistencia Tecnica API",
+    "description": "Coleção da API de gestão de ordens de serviço para assistência técnica. A coleção foi organizada por domínio e traz exemplos prontos para login, cadastro, operação das ordens, estoque de peças e relatórios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "clientId",
+      "value": "1"
+    },
+    {
+      "key": "technicianId",
+      "value": "3"
+    },
+    {
+      "key": "serviceOrderId",
+      "value": "1"
+    },
+    {
+      "key": "partId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@assistencia.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Autentica o usuário e devolve o JWT que será usado nas rotas protegidas."
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": "Retorna os dados do usuário autenticado."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "description": "Revoga o token atual e invalida novas tentativas de uso."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuários",
+      "item": [
+        {
+          "name": "Criar Técnico",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Carlos Andrade\",\n  \"email\": \"carlos.andrade@example.com\",\n  \"password\": \"123456\",\n  \"role\": \"tecnico\",\n  \"is_active\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users",
+            "description": "Cria usuários do sistema. Esta rota é restrita ao perfil administrador."
+          }
+        },
+        {
+          "name": "Listar Usuários",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/users?search=tecnico",
+            "description": "Lista usuários e permite filtro simples por nome ou e-mail."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Criar Cliente",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mariana Lima\",\n  \"cpf\": \"12345678909\",\n  \"phone\": \"11999887766\",\n  \"email\": \"mariana.lima@example.com\",\n  \"cep\": \"01001000\",\n  \"number\": \"245\",\n  \"complement\": \"Apto 14\",\n  \"address_reference\": \"Portão azul\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/clients",
+            "description": "Cadastra cliente e consulta o ViaCEP para preencher o endereço automaticamente."
+          }
+        },
+        {
+          "name": "Listar Clientes",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/clients?search=mariana",
+            "description": "Permite busca por nome, CPF, e-mail ou telefone."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ordens de Serviço",
+      "item": [
+        {
+          "name": "Abrir OS",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_id\": {{clientId}},\n  \"equipment\": \"Notebook Lenovo Ideapad 3\",\n  \"problem_description\": \"Equipamento não liga após queda de energia\",\n  \"priority\": \"alta\",\n  \"due_at\": \"2026-06-01T18:00:00Z\",\n  \"technician_id\": {{technicianId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/service-orders",
+            "description": "Abre uma nova ordem de serviço. O número da OS é gerado automaticamente."
+          }
+        },
+        {
+          "name": "Listar OS",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/service-orders?status=aberta",
+            "description": "Lista ordens com filtros por status, cliente e técnico."
+          }
+        },
+        {
+          "name": "Atribuir Técnico",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"technician_id\": {{technicianId}}\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/service-orders/{{serviceOrderId}}/assign-technician",
+            "description": "Atribui um técnico respeitando o limite de cinco ordens ativas simultâneas."
+          }
+        },
+        {
+          "name": "Atualizar Status",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"em_andamento\",\n  \"notes\": \"Equipamento em bancada para análise\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/service-orders/{{serviceOrderId}}/status",
+            "description": "Atualiza o status da ordem e grava histórico da movimentação."
+          }
+        },
+        {
+          "name": "Adicionar Peça na OS",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"part_id\": {{partId}},\n  \"quantity\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/service-orders/{{serviceOrderId}}/parts",
+            "description": "Vincula a peça à ordem e baixa o estoque com histórico."
+          }
+        },
+        {
+          "name": "Concluir OS",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Reparo finalizado e equipamento testado\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/service-orders/{{serviceOrderId}}/close",
+            "description": "Conclui a ordem. O fechamento é bloqueado se não houver técnico responsável."
+          }
+        },
+        {
+          "name": "Cancelar OS",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Cliente desistiu do serviço\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/service-orders/{{serviceOrderId}}/cancel",
+            "description": "Cancela a ordem e exige motivo registrado."
+          }
+        },
+        {
+          "name": "Histórico da OS",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/service-orders/{{serviceOrderId}}/history",
+            "description": "Retorna o histórico de status da ordem."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Peças",
+      "item": [
+        {
+          "name": "Cadastrar Peça",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cooler Notebook\",\n  \"sku\": \"COOLER-NB-01\",\n  \"description\": \"Cooler universal para notebook\",\n  \"minimum_stock\": 2,\n  \"unit_price\": 89.9,\n  \"initial_stock\": 8\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/parts",
+            "description": "Cadastra uma nova peça e registra o estoque inicial no histórico."
+          }
+        },
+        {
+          "name": "Movimentar Estoque",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movement_type\": \"entrada\",\n  \"quantity\": 3,\n  \"reason\": \"Reposição semanal\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/parts/{{partId}}/stock",
+            "description": "Entrada, saída ou ajuste manual de estoque com histórico."
+          }
+        },
+        {
+          "name": "Histórico de Estoque",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/parts/{{partId}}/movements",
+            "description": "Consulta todas as movimentações da peça."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Relatórios",
+      "item": [
+        {
+          "name": "Ordens por Status",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/reports/orders-by-status",
+            "description": "Conta quantas ordens existem em cada status."
+          }
+        },
+        {
+          "name": "Ordens em Atraso",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/reports/overdue-orders",
+            "description": "Lista ordens cujo prazo venceu e ainda não foram encerradas."
+          }
+        },
+        {
+          "name": "Técnicos com Mais Atendimentos",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/reports/top-technicians?limit=5",
+            "description": "Retorna os técnicos com maior volume de ordens concluídas."
+          }
+        },
+        {
+          "name": "Peças Mais Utilizadas",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/reports/most-used-parts?limit=5",
+            "description": "Exibe as peças mais consumidas nas ordens."
+          }
+        },
+        {
+          "name": "Tempo Médio de Atendimento",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/reports/average-service-time",
+            "description": "Calcula o tempo médio de atendimento das ordens concluídas."
+          }
+        }
+      ]
+    }
+  ]
+}
